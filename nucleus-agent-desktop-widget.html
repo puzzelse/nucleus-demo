@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nucleus — Dynamics 365 Customer Service Hub — Contact</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* ---- Microsoft Dynamics 365 Customer Service Hub palette ---- */
+  --dyn-appbar:  #0b5563;   /* teal app header band */
+  --dyn-appbar2: #0e6576;   /* app name hover / lighter teal */
+  --primary:     #0f6cbd;   /* Fluent command / link blue */
+  --primary-dk:  #115ea3;
+  --nucleus:     #e5007d;   /* Nucleus Financial magenta accent (brand cue) */
+
+  --green:  #107c41; --green-bg: #e6f2ea;
+  --amber:  #9a6700; --amber-bg: #fdf3d8;
+  --red:    #b10e1c; --red-bg:   #fce8ea;
+  --blue-bg:#eff6fc;
+
+  --bg:      #f5f5f5;
+  --surface: #ffffff;
+  --border:  #e1dfdd;   /* Fluent neutral stroke */
+  --border-md:#c8c6c4;
+  --text:    #201f1e;
+  --sub:     #484644;
+  --muted:   #737373;
+
+  --font: 'Segoe UI', 'Segoe UI Web (West European)', system-ui, -apple-system, sans-serif;
+}
+
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 13px; }
+.wrap { max-width: 1180px; margin: 0 auto; background: var(--bg); min-height: 100vh; }
+
+/* ============ DYNAMICS APP HEADER BAR ============ */
+.dyn-appbar { background: var(--dyn-appbar); display: flex; align-items: center; height: 44px; color: #fff; padding: 0 8px; gap: 0; }
+.dyn-waffle { width: 40px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; }
+.dyn-waffle:hover { background: var(--dyn-appbar2); }
+.dyn-appname { padding: 0 14px 0 8px; height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; background: var(--dyn-appbar2); }
+.dyn-appname .chev { font-size: 10px; opacity: .8; }
+.dyn-apptitle { padding: 0 16px; font-size: 15px; font-weight: 400; }
+.dyn-appbar .spacer { flex: 1; }
+.dyn-search { background: rgba(255,255,255,.14); border-radius: 3px; height: 30px; width: 220px; display: flex; align-items: center; padding: 0 10px; color: rgba(255,255,255,.85); font-size: 12px; gap: 8px; }
+.dyn-appicons { display: flex; align-items: center; gap: 2px; margin-left: 6px; }
+.dyn-appicons span { width: 34px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; opacity: .9; }
+.dyn-appicons span:hover { background: var(--dyn-appbar2); }
+.dyn-user { width: 30px; height: 30px; border-radius: 50%; background: #b10e6b; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin: 0 6px; }
+
+/* ============ BREADCRUMB BAR ============ */
+.dyn-crumb { background: var(--surface); border-bottom: 1px solid var(--border); height: 36px; display: flex; align-items: center; padding: 0 16px; font-size: 13px; color: var(--sub); gap: 6px; }
+.dyn-crumb a { color: var(--primary); text-decoration: none; }
+.dyn-crumb .sep { color: var(--muted); }
+.dyn-crumb .cur { color: var(--text); font-weight: 600; }
+
+/* ============ COMMAND BAR ============ */
+.cmd-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 10px; display: flex; align-items: center; gap: 0; height: 40px; overflow-x: auto; white-space: nowrap; }
+.cmd-btn { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; height: 30px; border: none; background: transparent; color: var(--text); font-family: var(--font); font-size: 13px; cursor: pointer; border-radius: 2px; }
+.cmd-btn .ic { color: var(--primary); font-size: 14px; }
+.cmd-btn:hover { background: #f3f2f1; }
+.cmd-btn.primary { color: #fff; background: var(--primary); }
+.cmd-btn.primary .ic { color: #fff; }
+.cmd-btn.primary:hover { background: var(--primary-dk); }
+.cmd-sep { width: 1px; height: 20px; background: var(--border); margin: 0 6px; }
+.cmd-more { margin-left: auto; }
+
+/* ============ CONTACT HEADER ============ */
+.rec-hdr { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 18px 0; }
+.rec-hdr-top { display: flex; align-items: flex-start; gap: 14px; }
+.rec-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg,#0b5563,#0e6576); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; flex-shrink: 0; }
+.rec-type { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.rec-name { font-size: 20px; font-weight: 600; line-height: 1.15; }
+.rec-headfields { margin-left: auto; display: flex; gap: 34px; padding-top: 4px; }
+.rec-hf label { display: block; font-size: 11px; color: var(--muted); }
+.rec-hf div { font-size: 13px; color: var(--text); margin-top: 2px; }
+.rec-hf a { color: var(--primary); text-decoration: none; }
+
+/* ============ FORM TABS ============ */
+.tabs { display: flex; gap: 0; padding: 10px 18px 0; }
+.tab-btn { padding: 6px 14px 9px; border: none; background: transparent; font-family: var(--font); font-size: 14px; color: var(--sub); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+/* ============ BUSINESS PROCESS FLOW ============ */
+.bpf { background: #faf9f8; border-bottom: 1px solid var(--border); padding: 7px 18px; display: flex; align-items: center; overflow-x: auto; gap: 0; }
+.bpf-lead { font-size: 12px; font-weight: 600; color: var(--sub); margin-right: 14px; white-space: nowrap; }
+.bpf-lead .chev { color: var(--primary); }
+.bpf-stage { display: flex; align-items: center; flex-shrink: 0; font-size: 12px; padding: 3px 16px 3px 12px; color: var(--sub); position: relative; }
+.bpf-stage .num { width: 18px; height: 18px; border-radius: 50%; background: var(--border-md); color: #fff; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; margin-right: 6px; font-weight: 600; }
+.bpf-stage.done .num { background: var(--green); }
+.bpf-stage.active { color: var(--primary); font-weight: 600; }
+.bpf-stage.active .num { background: var(--primary); }
+.bpf-arrow { width: 0; height: 0; flex-shrink: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-left: 9px solid var(--border); margin: 0 4px; }
+
+/* ============ ALERT BANNER ============ */
+.banner-wrap { padding: 10px 18px 0; }
+.banner { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 3px; font-size: 13px; margin-bottom: 8px; border-left: 4px solid; }
+.banner .ic { font-size: 16px; }
+.banner.vc { background: var(--amber-bg); border-color: var(--amber); color: #6b4700; }
+.banner.sentiment { background: var(--red-bg); border-color: var(--red); color: #7a0a14; }
+.banner strong { font-weight: 700; }
+.banner .pill { margin-left: auto; font-size: 11px; background: rgba(0,0,0,.06); padding: 2px 8px; border-radius: 10px; }
+
+/* ============ LAYOUT COLUMNS ============ */
+.body { padding: 12px 18px 28px; }
+.cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
+@media (max-width: 900px){ .cols { grid-template-columns: 1fr; } }
+
+/* ============ SECTION CARD ============ */
+.sec { background: var(--surface); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+.sec-hdr { padding: 8px 14px; border-bottom: 1px solid var(--border); background: #faf9f8; font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.sec-hdr .ic { color: var(--primary); }
+.sec-hdr .tag { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: var(--nucleus); background: #fdeaf4; padding: 2px 7px; border-radius: 3px; }
+.sec-body { padding: 12px 14px; }
+
+/* ============ FIELD GRID ============ */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.full { grid-column: span 2; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.field .val { font-size: 13px; color: var(--text); padding: 4px 0; border-bottom: 1px solid transparent; }
+.field .val.link { color: var(--primary); }
+.field input, .field select {
+  width: 100%; font-family: var(--font); font-size: 13px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border-md); border-radius: 2px;
+  padding: 6px 8px; outline: none; }
+.field input:focus, .field select:focus { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+
+/* ============ ID&V SECURE WORD ============ */
+.idv-secure { background: var(--blue-bg); border: 1px solid #c7e0f4; border-radius: 3px; padding: 12px 14px; }
+.idv-secure-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.idv-secure-top .prompt { font-size: 13px; }
+.idv-secure-top .prompt b { color: var(--primary-dk); }
+.charboxes { display: flex; gap: 8px; flex-wrap: wrap; }
+.charbox { width: 40px; text-align: center; }
+.charbox .pos { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+.charbox .cell { height: 40px; border: 1.5px dashed var(--border-md); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; font-family: 'Consolas', monospace; background: var(--surface); color: var(--muted); }
+.charbox.revealed .cell { border-style: solid; border-color: var(--green); color: var(--green); background: var(--green-bg); }
+.charbox.masked .cell { color: var(--border-md); }
+.idv-reveal-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 10px; }
+.idv-note { font-size: 11px; color: var(--sub); }
+
+/* ============ VERIFY CHECKLIST ============ */
+.verify-list { display: flex; flex-direction: column; gap: 2px; }
+.verify-item { display: flex; align-items: center; gap: 9px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.verify-item:last-child { border-bottom: none; }
+.verify-item .tick { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+.verify-item.ok .tick { background: var(--green); }
+.verify-item.pending .tick { background: var(--border-md); }
+.verify-item .lbl { flex: 1; }
+.verify-item .res { font-size: 12px; color: var(--muted); }
+.verify-item.ok .res { color: var(--green); font-weight: 600; }
+
+/* ============ BADGES ============ */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+.badge::before { content:''; width: 6px; height: 6px; border-radius: 50%; }
+.badge.green { background: var(--green-bg); color: var(--green); } .badge.green::before { background: var(--green); }
+.badge.amber { background: var(--amber-bg); color: var(--amber); } .badge.amber::before { background: var(--amber); }
+.badge.red   { background: var(--red-bg); color: var(--red); } .badge.red::before { background: var(--red); }
+.badge.blue  { background: var(--blue-bg); color: var(--primary); } .badge.blue::before { background: var(--primary); }
+.badge.mag   { background: #fdeaf4; color: var(--nucleus); } .badge.mag::before { background: var(--nucleus); }
+
+/* ============ CHANNEL CHIPS ============ */
+.chan-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.chan-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--sub); }
+.chan-chip .d { width: 9px; height: 9px; border-radius: 2px; }
+
+/* ============ INTERACTION TIMELINE ============ */
+.tl-item { display: flex; gap: 11px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.tl-item:last-child { border-bottom: none; }
+.tl-icon { width: 30px; height: 30px; border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; }
+.tl-body { flex: 1; }
+.tl-title { font-size: 13px; font-weight: 600; }
+.tl-sub { font-size: 12px; color: var(--sub); margin-top: 2px; }
+.tl-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.tl-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+/* ============ PORTFOLIO TABLE ============ */
+.pf-summary { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 12px; }
+.pf-tile { border: 1px solid var(--border); border-radius: 3px; padding: 10px 12px; background: #faf9f8; }
+.pf-tile .v { font-size: 18px; font-weight: 700; }
+.pf-tile .l { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-top: 2px; }
+table.pf { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.pf th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 7px 10px; border-bottom: 1px solid var(--border); background: #faf9f8; }
+table.pf td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+table.pf td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.pf tr:hover td { background: var(--blue-bg); }
+.wrapper-name { font-weight: 600; }
+.txn-toggle { color: var(--primary); cursor: pointer; font-size: 11px; }
+.txn-rows { display: none; }
+.txn-rows.open { display: table-row-group; }
+.txn-rows td { background: #fbfbfa; font-size: 11px; color: var(--sub); padding-left: 22px; }
+
+/* ============ TOGGLES ============ */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-label { font-size: 13px; font-weight: 600; color: var(--text); }
+.toggle-label small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 1px; }
+.toggle { position: relative; width: 38px; height: 20px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.slider { position: absolute; inset: 0; background: #c8c6c4; border-radius: 20px; cursor: pointer; transition: .2s; }
+.slider::before { content:''; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+input:checked + .slider { background: var(--primary); }
+input:checked + .slider::before { transform: translateX(18px); }
+.toggle.danger input:checked + .slider { background: var(--red); }
+.toggle.warn input:checked + .slider { background: var(--amber); }
+
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+.hint { font-size: 11px; color: var(--muted); margin-top: 10px; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== DYNAMICS APP HEADER ===== -->
+  <div class="dyn-appbar">
+    <div class="dyn-waffle">▦</div>
+    <div class="dyn-appname">Dynamics 365 <span class="chev">▾</span></div>
+    <div class="dyn-apptitle">Customer Service Hub</div>
+    <div class="spacer"></div>
+    <div class="dyn-search">🔍 Search</div>
+    <div class="dyn-appicons"><span>＋</span><span>⚙️</span><span>❔</span></div>
+    <div class="dyn-user">CA</div>
+  </div>
+
+  <!-- ===== BREADCRUMB ===== -->
+  <div class="dyn-crumb">
+    <a href="#">Service</a> <span class="sep">&gt;</span>
+    <a href="#">Contacts</a> <span class="sep">&gt;</span>
+    <span class="cur">Eleanor Whitmore</span>
+  </div>
+
+  <!-- ===== COMMAND BAR ===== -->
+  <div class="cmd-bar">
+    <button class="cmd-btn primary"><span class="ic">💾</span> Save</button>
+    <button class="cmd-btn"><span class="ic">✔️</span> Save &amp; Close</button>
+    <span class="cmd-sep"></span>
+    <button class="cmd-btn"><span class="ic">＋</span> New</button>
+    <button class="cmd-btn"><span class="ic">🔗</span> Connect</button>
+    <button class="cmd-btn"><span class="ic">👥</span> Assign</button>
+    <button class="cmd-btn"><span class="ic">✉️</span> Email a Link</button>
+    <button class="cmd-btn"><span class="ic">⚙️</span> Process</button>
+    <button class="cmd-btn"><span class="ic">⭐</span> Follow</button>
+    <button class="cmd-btn cmd-more"><span class="ic">⋯</span></button>
+  </div>
+
+  <!-- ===== CONTACT HEADER ===== -->
+  <div class="rec-hdr">
+    <div class="rec-hdr-top">
+      <div class="rec-avatar">EW</div>
+      <div>
+        <div class="rec-type">Contact · Direct client</div>
+        <div class="rec-name">Eleanor Whitmore</div>
+      </div>
+      <div class="rec-headfields">
+        <div class="rec-hf"><label>Client type</label><div>Advised — retail</div></div>
+        <div class="rec-hf"><label>Mobile</label><div>+44 7700 900 148</div></div>
+        <div class="rec-hf"><label>Email</label><div><a href="#">e.whitmore@example.co.uk</a></div></div>
+        <div class="rec-hf"><label>Client ref</label><div>NUC-4471902</div></div>
+      </div>
+    </div>
+
+    <!-- Form tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('summary',this)">Summary</button>
+      <button class="tab-btn" onclick="switchTab('portfolio',this)">Portfolio</button>
+      <button class="tab-btn" onclick="switchTab('vc',this)">Vulnerability</button>
+      <button class="tab-btn" onclick="switchTab('details',this)">Details</button>
+      <button class="tab-btn" onclick="switchTab('related',this)">Related</button>
+    </div>
+  </div>
+
+  <!-- ===== BUSINESS PROCESS FLOW ===== -->
+  <div class="bpf">
+    <div class="bpf-lead">Inbound call handling <span class="chev">▾</span></div>
+    <div class="bpf-stage done"><span class="num">✓</span>Identify</div>
+    <div class="bpf-arrow"></div>
+    <div class="bpf-stage active"><span class="num">2</span>Verify (ID&amp;V)</div>
+    <div class="bpf-arrow"></div>
+    <div class="bpf-stage"><span class="num">3</span>Understand</div>
+    <div class="bpf-arrow"></div>
+    <div class="bpf-stage"><span class="num">4</span>Resolve</div>
+    <div class="bpf-arrow"></div>
+    <div class="bpf-stage"><span class="num">5</span>Wrap-up</div>
+  </div>
+
+  <!-- ===== ALERT BANNERS ===== -->
+  <div class="banner-wrap">
+    <div class="banner vc">
+      <span class="ic">🛟</span>
+      <div><strong>Vulnerable customer on record</strong> — bereavement (spouse, Mar 2026). Support need: extra time, avoid financial jargon.</div>
+      <span class="pill">FCA vulnerability flag</span>
+    </div>
+    <div class="banner sentiment">
+      <span class="ic">📉</span>
+      <div><strong>Sentiment alert</strong> — last two calls scored <b>negative</b> by Puzzel Conversational Intelligence. Handle with care.</div>
+      <span class="pill">Puzzel CI</span>
+    </div>
+  </div>
+
+  <div class="body">
+
+  <!-- =================== SUMMARY TAB =================== -->
+  <div id="tab-summary" class="tab-pane active">
+    <div class="cols">
+      <!-- LEFT COLUMN -->
+      <div>
+        <!-- ID&V -->
+        <div class="sec">
+          <div class="sec-hdr"><span class="ic">🔐</span> Identity &amp; Verification (manual)<span class="tag">FALLBACK</span></div>
+          <div class="sec-body">
+            <div class="verify-list" style="margin-bottom:14px;">
+              <div class="verify-item ok"><span class="tick">✓</span><span class="lbl">Full name &amp; date of birth</span><span class="res">Matched</span></div>
+              <div class="verify-item ok"><span class="tick">✓</span><span class="lbl">Postcode &amp; house number</span><span class="res">Matched</span></div>
+              <div class="verify-item pending"><span class="tick">•</span><span class="lbl">Security word — 2 characters</span><span class="res">Awaiting</span></div>
+            </div>
+
+            <div class="idv-secure">
+              <div class="idv-secure-top">
+                <span style="font-size:16px;">🗝️</span>
+                <div class="prompt">Ask the caller for character <b>2</b> and character <b>5</b> of their security word.</div>
+              </div>
+              <div class="charboxes" id="charboxes">
+                <div class="charbox masked"><div class="pos">1</div><div class="cell">•</div></div>
+                <div class="charbox revealed" data-req="1"><div class="pos">2</div><div class="cell">R</div></div>
+                <div class="charbox masked"><div class="pos">3</div><div class="cell">•</div></div>
+                <div class="charbox masked"><div class="pos">4</div><div class="cell">•</div></div>
+                <div class="charbox revealed" data-req="1"><div class="pos">5</div><div class="cell">N</div></div>
+                <div class="charbox masked"><div class="pos">6</div><div class="cell">•</div></div>
+                <div class="charbox masked"><div class="pos">7</div><div class="cell">•</div></div>
+                <div class="charbox masked"><div class="pos">8</div><div class="cell">•</div></div>
+              </div>
+              <div class="idv-reveal-row">
+                <span class="idv-note">Only the two requested characters are exposed to the agent. Full security word is never displayed.</span>
+                <label class="toggle warn"><input type="checkbox" id="maskToggle" checked onchange="toggleMask()"><span class="slider"></span></label>
+              </div>
+            </div>
+            <div class="hint">Toggle simulates the obfuscation control — off would reveal all characters (not permitted in live use).</div>
+          </div>
+        </div>
+
+        <!-- Portfolio snapshot -->
+        <div class="sec">
+          <div class="sec-hdr"><span class="ic">💼</span> Portfolio snapshot<span class="tag">FNZ back office</span></div>
+          <div class="sec-body">
+            <div class="pf-summary">
+              <div class="pf-tile"><div class="v">£486,200</div><div class="l">Total value</div></div>
+              <div class="pf-tile"><div class="v">3</div><div class="l">Wrappers</div></div>
+              <div class="pf-tile"><div class="v" style="color:var(--green)">+2.4%</div><div class="l">YTD</div></div>
+              <div class="pf-tile"><div class="v">2</div><div class="l">Pending txns</div></div>
+            </div>
+            <div style="font-size:12px;color:var(--sub)">Full holdings &amp; transaction history on the <a href="#" onclick="switchTab('portfolio',document.querySelectorAll('.tab-btn')[1]);return false;" style="color:var(--primary)">Portfolio</a> tab.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div>
+        <!-- Caller summary / interaction history -->
+        <div class="sec">
+          <div class="sec-hdr"><span class="ic">🕑</span> Interaction history<span class="tag">Puzzel + Dynamics</span></div>
+          <div class="sec-body" style="padding-bottom:4px;">
+            <div class="chan-legend">
+              <span class="chan-chip"><span class="d" style="background:#0f6cbd"></span>Voice</span>
+              <span class="chan-chip"><span class="d" style="background:#107c41"></span>Email</span>
+              <span class="chan-chip"><span class="d" style="background:#9a6700"></span>Webchat</span>
+              <span class="chan-chip"><span class="d" style="background:#5c2d91"></span>Secure message</span>
+            </div>
+          </div>
+          <div style="padding:0 14px 6px;">
+            <div class="tl-item">
+              <div class="tl-icon" style="background:#0f6cbd">📞</div>
+              <div class="tl-body">
+                <div class="tl-title">Inbound call — withdrawal query</div>
+                <div class="tl-sub">Discussed SIPP drawdown timing. Caller frustrated at delay.</div>
+                <div class="tl-meta"><span class="badge red">Negative sentiment</span><span class="badge blue">Voice</span></div>
+              </div>
+              <div class="tl-time">14 days ago</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-icon" style="background:#5c2d91">🔒</div>
+              <div class="tl-body">
+                <div class="tl-title">Secure message — bereavement notification</div>
+                <div class="tl-sub">Client notified spouse's death; VC flag created.</div>
+                <div class="tl-meta"><span class="badge amber">Vulnerability recorded</span><span class="badge blue">Secure message</span></div>
+              </div>
+              <div class="tl-time">5 mo ago</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-icon" style="background:#9a6700">💬</div>
+              <div class="tl-body">
+                <div class="tl-title">Webchat — login reset</div>
+                <div class="tl-sub">Resolved by virtual assistant, no agent needed.</div>
+                <div class="tl-meta"><span class="badge green">Resolved by bot</span><span class="badge blue">Webchat</span></div>
+              </div>
+              <div class="tl-time">6 mo ago</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-icon" style="background:#107c41">✉️</div>
+              <div class="tl-body">
+                <div class="tl-title">Email — annual statement query</div>
+                <div class="tl-sub">Answered within SLA. Neutral tone.</div>
+                <div class="tl-meta"><span class="badge blue">Email</span></div>
+              </div>
+              <div class="tl-time">8 mo ago</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flags / markers -->
+        <div class="sec">
+          <div class="sec-hdr"><span class="ic">🚩</span> Account flags</div>
+          <div class="sec-body">
+            <div class="toggle-row">
+              <div class="toggle-label">Vulnerable customer<small>Active — see Vulnerability tab</small></div>
+              <label class="toggle warn"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">Key account<small>Linked adviser firm: Kingsbridge Wealth LLP</small></div>
+              <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">Complaint open<small>None in last 6 months</small></div>
+              <label class="toggle danger"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">Marketing consent<small>Withdrawn Jan 2026</small></div>
+              <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== PORTFOLIO TAB =================== -->
+  <div id="tab-portfolio" class="tab-pane">
+    <div class="sec">
+      <div class="sec-hdr"><span class="ic">💼</span> Holdings &amp; recent transactions<span class="tag">FNZ back office · read-only</span></div>
+      <div class="sec-body">
+        <div class="pf-summary" style="grid-template-columns:repeat(4,1fr)">
+          <div class="pf-tile"><div class="v">£486,200</div><div class="l">Total portfolio</div></div>
+          <div class="pf-tile"><div class="v">£312,800</div><div class="l">SIPP</div></div>
+          <div class="pf-tile"><div class="v">£118,400</div><div class="l">Stocks &amp; Shares ISA</div></div>
+          <div class="pf-tile"><div class="v">£55,000</div><div class="l">GIA</div></div>
+        </div>
+        <table class="pf">
+          <thead>
+            <tr><th style="width:34%">Wrapper</th><th>Reference</th><th class="num">Value</th><th class="num">YTD</th><th style="width:22%">Transactions</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="wrapper-name">SIPP <span class="badge blue" style="margin-left:6px">Drawdown</span></td>
+              <td>SIPP-88213</td>
+              <td class="num">£312,800</td>
+              <td class="num" style="color:var(--green)">+3.1%</td>
+              <td><span class="txn-toggle" onclick="toggleTxn('sipp')">Last 12 ▾</span></td>
+            </tr>
+            <tbody class="txn-rows" id="txn-sipp">
+              <tr><td colspan="5"><b>Recent SIPP transactions (last 12)</b></td></tr>
+              <tr><td>02 Aug 2026</td><td>Drawdown payment</td><td class="num">−£1,850.00</td><td></td><td>Pending</td></tr>
+              <tr><td>02 Jul 2026</td><td>Drawdown payment</td><td class="num">−£1,850.00</td><td></td><td>Settled</td></tr>
+              <tr><td>18 Jun 2026</td><td>Fund switch — Global Equity</td><td class="num">£24,000.00</td><td></td><td>Settled</td></tr>
+              <tr><td>02 Jun 2026</td><td>Drawdown payment</td><td class="num">−£1,850.00</td><td></td><td>Settled</td></tr>
+              <tr><td>02 May 2026</td><td>Drawdown payment</td><td class="num">−£1,850.00</td><td></td><td>Settled</td></tr>
+              <tr><td>02 Apr 2026</td><td>Drawdown payment</td><td class="num">−£1,850.00</td><td></td><td>Settled</td></tr>
+            </tbody>
+            <tr>
+              <td class="wrapper-name">Stocks &amp; Shares ISA</td>
+              <td>ISA-40551</td>
+              <td class="num">£118,400</td>
+              <td class="num" style="color:var(--green)">+1.9%</td>
+              <td><span class="txn-toggle" onclick="toggleTxn('isa')">Last 6 ▾</span></td>
+            </tr>
+            <tbody class="txn-rows" id="txn-isa">
+              <tr><td colspan="5"><b>Recent ISA transactions (last 6)</b></td></tr>
+              <tr><td>06 Apr 2026</td><td>Subscription 2026/27</td><td class="num">£20,000.00</td><td></td><td>Settled</td></tr>
+              <tr><td>15 Feb 2026</td><td>Dividend reinvestment</td><td class="num">£412.30</td><td></td><td>Settled</td></tr>
+              <tr><td>09 Jan 2026</td><td>Fund switch — UK Income</td><td class="num">£8,000.00</td><td></td><td>Settled</td></tr>
+            </tbody>
+            <tr>
+              <td class="wrapper-name">General Investment Account</td>
+              <td>GIA-20117</td>
+              <td class="num">£55,000</td>
+              <td class="num" style="color:var(--red)">−0.6%</td>
+              <td><span class="txn-toggle" onclick="toggleTxn('gia')">Last 6 ▾</span></td>
+            </tr>
+            <tbody class="txn-rows" id="txn-gia">
+              <tr><td colspan="5"><b>Recent GIA transactions (last 6)</b></td></tr>
+              <tr><td>28 Jul 2026</td><td>Withdrawal request</td><td class="num">−£10,000.00</td><td></td><td>Pending</td></tr>
+              <tr><td>12 Mar 2026</td><td>Deposit</td><td class="num">£15,000.00</td><td></td><td>Settled</td></tr>
+            </tbody>
+          </tbody>
+        </table>
+        <div class="hint">Transaction depth is configurable per wrapper (e.g. 12 for SIPP, 6 for ISA/GIA) — click a row's toggle to expand. No window switching required.</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hdr"><span class="ic">📄</span> Recent correspondence</div>
+      <div class="sec-body">
+        <div class="tl-item"><div class="tl-icon" style="background:#0f6cbd">📄</div><div class="tl-body"><div class="tl-title">Drawdown confirmation letter</div><div class="tl-sub">Issued to client · PDF in document store</div></div><div class="tl-time">02 Jul 2026</div></div>
+        <div class="tl-item"><div class="tl-icon" style="background:#5c2d91">📄</div><div class="tl-body"><div class="tl-title">Adviser instruction — fund switch</div><div class="tl-sub">Received from Kingsbridge Wealth LLP</div></div><div class="tl-time">17 Jun 2026</div></div>
+        <div class="tl-item"><div class="tl-icon" style="background:#107c41">📄</div><div class="tl-body"><div class="tl-title">Annual statement 2025/26</div><div class="tl-sub">Issued to client</div></div><div class="tl-time">06 Apr 2026</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== VULNERABILITY TAB =================== -->
+  <div id="tab-vc" class="tab-pane">
+    <div class="cols">
+      <div>
+        <div class="sec">
+          <div class="sec-hdr"><span class="ic">🛟</span> Vulnerable customer record</div>
+          <div class="sec-body">
+            <div class="grid">
+              <div class="field"><label>Status</label><div class="val"><span class="badge amber">Active</span></div></div>
+              <div class="field"><label>Recorded</label><div class="val">12 Mar 2026</div></div>
+              <div class="field"><label>Driver (FCA)</label><div class="val">Life event — bereavement</div></div>
+              <div class="field"><label>Review due</label><div class="val">12 Sep 2026</div></div>
+              <div class="field full"><label>Nature of support required</label><div class="val">Allow extra time on calls; avoid technical jargon; confirm understanding before actioning instructions; single point of contact preferred.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-hdr"><span class="ic">✏️</span> Quick update</div>
+          <div class="sec-body">
+            <div class="grid">
+              <div class="field"><label>Support characteristic</label>
+                <select><option>Life event — bereavement</option><option>Health — physical</option><option>Health — mental</option><option>Resilience — financial</option><option>Capability — low knowledge</option></select></div>
+              <div class="field"><label>Permanence</label>
+                <select><option>Temporary</option><option selected>Ongoing</option><option>Permanent</option></select></div>
+              <div class="field"><label>Consent to record</label>
+                <select><option selected>Yes — verbal</option><option>Yes — written</option><option>Declined</option></select></div>
+              <div class="field"><label>Preferred channel</label>
+                <select><option selected>Telephone</option><option>Secure message</option><option>Email</option></select></div>
+            </div>
+            <div class="hint">Dropdown-driven capture keeps updates quick and consistent (mandatory: driver, permanence, consent).</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="sec">
+          <div class="sec-hdr"><span class="ic">🚩</span> Support flags</div>
+          <div class="sec-body">
+            <div class="toggle-row"><div class="toggle-label">Extra time on calls<small>Applied to routing &amp; scripting</small></div><label class="toggle warn"><input type="checkbox" checked><span class="slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-label">Avoid financial jargon<small>Prompts plain-language guidance</small></div><label class="toggle warn"><input type="checkbox" checked><span class="slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-label">Third-party authority<small>Not currently held</small></div><label class="toggle"><input type="checkbox"><span class="slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-label">Priority services register<small>Utility-style vulnerable register</small></div><label class="toggle warn"><input type="checkbox" checked><span class="slider"></span></label></div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-hdr"><span class="ic">🕑</span> VC history</div>
+          <div class="sec-body">
+            <div class="tl-item"><div class="tl-icon" style="background:#9a6700">✏️</div><div class="tl-body"><div class="tl-title">Support need reviewed</div><div class="tl-sub">Confirmed still required · agent T. Okonkwo</div></div><div class="tl-time">12 Jun 2026</div></div>
+            <div class="tl-item"><div class="tl-icon" style="background:#5c2d91">🛟</div><div class="tl-body"><div class="tl-title">VC record created</div><div class="tl-sub">Driver: bereavement · via secure message</div></div><div class="tl-time">12 Mar 2026</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== DETAILS TAB =================== -->
+  <div id="tab-details" class="tab-pane">
+    <div class="sec">
+      <div class="sec-hdr"><span class="ic">👤</span> General information</div>
+      <div class="sec-body">
+        <div class="grid">
+          <div class="field"><label>Full name</label><div class="val">Eleanor Whitmore</div></div>
+          <div class="field"><label>Date of birth</label><div class="val">14 Sep 1957</div></div>
+          <div class="field"><label>National Insurance</label><div class="val">QQ ** ** ** C</div></div>
+          <div class="field"><label>Client ref</label><div class="val">NUC-4471902</div></div>
+          <div class="field"><label>Address</label><div class="val">42 Marlborough Gardens, Harrogate, HG1 ***</div></div>
+          <div class="field"><label>Servicing team</label><div class="val">Retirement &amp; drawdown</div></div>
+          <div class="field"><label>Advised by</label><div class="val link">J. Whitfield — Kingsbridge Wealth LLP</div></div>
+          <div class="field"><label>Key account</label><div class="val"><span class="badge mag">Kingsbridge Wealth LLP</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== RELATED TAB =================== -->
+  <div id="tab-related" class="tab-pane">
+    <div class="sec">
+      <div class="sec-hdr"><span class="ic">🔗</span> Related records</div>
+      <div class="sec-body">
+        <div class="tl-item"><div class="tl-icon" style="background:#0f6cbd">💼</div><div class="tl-body"><div class="tl-title">Adviser firm — Kingsbridge Wealth LLP</div><div class="tl-sub">Key account · 214 linked clients</div></div><div class="tl-time">Open</div></div>
+        <div class="tl-item"><div class="tl-icon" style="background:#9a6700">📋</div><div class="tl-body"><div class="tl-title">Workflow — GIA withdrawal</div><div class="tl-sub">Awaiting FNZ settlement · owner: Payments team</div></div><div class="tl-time">In progress</div></div>
+        <div class="tl-item"><div class="tl-icon" style="background:#107c41">🛟</div><div class="tl-body"><div class="tl-title">Vulnerability case VC-1188</div><div class="tl-sub">Active · review 12 Sep 2026</div></div><div class="tl-time">Open</div></div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /body -->
+</div><!-- /wrap -->
+
+<script>
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name)?.classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+  function toggleTxn(id){ document.getElementById('txn-'+id)?.classList.toggle('open'); }
+  function toggleMask(){
+    const on = document.getElementById('maskToggle').checked;
+    document.querySelectorAll('#charboxes .charbox').forEach(b=>{
+      if (b.dataset.req) return; // requested chars always shown
+      const cell = b.querySelector('.cell');
+      cell.textContent = on ? '•' : 'ABCDEFGH'[Math.floor(Math.random()*8)];
+      b.classList.toggle('masked', on);
+    });
+  }
+
+  /* ============================================================
+     PUZZEL WIDGET API — DO NOT REMOVE OR MODIFY
+     ============================================================ */
+  const ORIGIN = 'https://agent.puzzel.com';
+  let port = null;
+  window.addEventListener('message', (e) => {
+    if (e.origin !== ORIGIN) return;
+    if (!port && e.ports?.[0]) {
+      port = e.ports[0];
+      port.onmessage = () => {};
+      port.postMessage({ subscribe: 'requestAccepted' });
+    }
+  });
+</script>
+</body>
+</html>
