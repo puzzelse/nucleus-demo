@@ -205,6 +205,17 @@ input:checked + .slider::before { transform: translateX(18px); }
 .toggle.danger input:checked + .slider { background: var(--red); }
 .toggle.warn input:checked + .slider { background: var(--amber); }
 
+/* ============ CALL GUIDANCE / SCRIPTS ============ */
+.ivr-verified { display:flex; align-items:center; gap:8px; background: var(--green-bg); border:1px solid #b7dfc4; color: var(--green); border-radius:3px; padding:8px 10px; font-size:12px; font-weight:600; margin-bottom:12px; }
+.script-item { border-left:3px solid var(--primary); background:#faf9f8; border-radius:3px; padding:9px 12px; margin-bottom:8px; }
+.script-item .lbl { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color: var(--muted); font-weight:700; margin-bottom:4px; }
+.script-item .say { font-size:13px; color: var(--text); font-style:italic; line-height:1.4; }
+.script-item.care { border-left-color: var(--amber); background: var(--amber-bg); }
+.nba-title { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color: var(--muted); font-weight:700; margin:12px 0 6px; }
+.nba-row { display:flex; gap:8px; flex-wrap:wrap; }
+.nba { border:1px solid var(--border-md); border-radius:16px; padding:5px 12px; font-size:12px; background: var(--surface); color: var(--primary-dk); cursor:pointer; }
+.nba:hover { background: var(--blue-bg); border-color: var(--primary); }
+
 .tab-pane { display: none; }
 .tab-pane.active { display: block; }
 .hint { font-size: 11px; color: var(--muted); margin-top: 10px; font-style: italic; }
@@ -276,27 +287,13 @@ input:checked + .slider::before { transform: translateX(18px); }
     <div class="bpf-lead">Inbound call handling <span class="chev">▾</span></div>
     <div class="bpf-stage done"><span class="num">✓</span>Identify</div>
     <div class="bpf-arrow"></div>
-    <div class="bpf-stage active"><span class="num">2</span>Verify (ID&amp;V)</div>
+    <div class="bpf-stage done"><span class="num">✓</span>Verify (IVR)</div>
     <div class="bpf-arrow"></div>
-    <div class="bpf-stage"><span class="num">3</span>Understand</div>
+    <div class="bpf-stage active"><span class="num">3</span>Understand</div>
     <div class="bpf-arrow"></div>
     <div class="bpf-stage"><span class="num">4</span>Resolve</div>
     <div class="bpf-arrow"></div>
     <div class="bpf-stage"><span class="num">5</span>Wrap-up</div>
-  </div>
-
-  <!-- ===== ALERT BANNERS ===== -->
-  <div class="banner-wrap">
-    <div class="banner vc">
-      <span class="ic">🛟</span>
-      <div><strong>Vulnerable customer on record</strong> — bereavement (spouse, Mar 2026). Support need: extra time, avoid financial jargon.</div>
-      <span class="pill">FCA vulnerability flag</span>
-    </div>
-    <div class="banner sentiment">
-      <span class="ic">📉</span>
-      <div><strong>Sentiment alert</strong> — last two calls scored <b>negative</b> by Puzzel Conversational Intelligence. Handle with care.</div>
-      <span class="pill">Puzzel CI</span>
-    </div>
   </div>
 
   <div class="body">
@@ -306,37 +303,39 @@ input:checked + .slider::before { transform: translateX(18px); }
     <div class="cols">
       <!-- LEFT COLUMN -->
       <div>
-        <!-- ID&V -->
+        <!-- Call guidance & scripts (ID&V handled in IVR) -->
         <div class="sec">
-          <div class="sec-hdr"><span class="ic">🔐</span> Identity &amp; Verification (manual)<span class="tag">FALLBACK</span></div>
+          <div class="sec-hdr"><span class="ic">🧭</span> Call guidance &amp; scripts<span class="tag">Dynamics Agent Scripts</span></div>
           <div class="sec-body">
-            <div class="verify-list" style="margin-bottom:14px;">
-              <div class="verify-item ok"><span class="tick">✓</span><span class="lbl">Full name &amp; date of birth</span><span class="res">Matched</span></div>
-              <div class="verify-item ok"><span class="tick">✓</span><span class="lbl">Postcode &amp; house number</span><span class="res">Matched</span></div>
-              <div class="verify-item pending"><span class="tick">•</span><span class="lbl">Security word — 2 characters</span><span class="res">Awaiting</span></div>
+            <div class="ivr-verified"><span>✓</span> Identity verified in IVR — no manual ID&amp;V required this call</div>
+
+            <div class="script-item">
+              <div class="lbl">Opening</div>
+              <div class="say">"Thanks for calling Nucleus, you're through to [agent name]. I can see you're already verified — how can I help today?"</div>
             </div>
 
-            <div class="idv-secure">
-              <div class="idv-secure-top">
-                <span style="font-size:16px;">🗝️</span>
-                <div class="prompt">Ask the caller for character <b>2</b> and character <b>5</b> of their security word.</div>
-              </div>
-              <div class="charboxes" id="charboxes">
-                <div class="charbox masked"><div class="pos">1</div><div class="cell">•</div></div>
-                <div class="charbox revealed" data-req="1"><div class="pos">2</div><div class="cell">R</div></div>
-                <div class="charbox masked"><div class="pos">3</div><div class="cell">•</div></div>
-                <div class="charbox masked"><div class="pos">4</div><div class="cell">•</div></div>
-                <div class="charbox revealed" data-req="1"><div class="pos">5</div><div class="cell">N</div></div>
-                <div class="charbox masked"><div class="pos">6</div><div class="cell">•</div></div>
-                <div class="charbox masked"><div class="pos">7</div><div class="cell">•</div></div>
-                <div class="charbox masked"><div class="pos">8</div><div class="cell">•</div></div>
-              </div>
-              <div class="idv-reveal-row">
-                <span class="idv-note">Only the two requested characters are exposed to the agent. Full security word is never displayed.</span>
-                <label class="toggle warn"><input type="checkbox" id="maskToggle" checked onchange="toggleMask()"><span class="slider"></span></label>
-              </div>
+            <div class="script-item care">
+              <div class="lbl">Vulnerable customer — approach</div>
+              <div class="say">"Please take all the time you need. I'll keep things clear and jargon-free, and I'll stay with you through the whole call."</div>
             </div>
-            <div class="hint">Toggle simulates the obfuscation control — off would reveal all characters (not permitted in live use).</div>
+
+            <div class="script-item">
+              <div class="lbl">Advised client — context</div>
+              <div class="say">"I can see you're advised by Kingsbridge Wealth. Would you like your adviser copied in on anything we action today?"</div>
+            </div>
+
+            <div class="script-item">
+              <div class="lbl">Confirming next steps</div>
+              <div class="say">"Just to confirm what we've agreed and what happens next... is there anything you'd like me to go over again?"</div>
+            </div>
+
+            <div class="nba-title">Recommended next actions</div>
+            <div class="nba-row">
+              <span class="nba">🔎 Check withdrawal status</span>
+              <span class="nba">🛟 Review vulnerability support</span>
+              <span class="nba">📄 Send correspondence</span>
+              <span class="nba">📋 Raise workflow item</span>
+            </div>
           </div>
         </div>
 
